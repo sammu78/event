@@ -1,0 +1,165 @@
+{
+  "info": {
+    "name": "EventEase API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete REST API collection for EventEase — Smart Event Booking and Seat Management System."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "organiserToken", "value": "" },
+    { "key": "userToken", "value": "" },
+    { "key": "eventId", "value": "1" },
+    { "key": "holdId", "value": "1" },
+    { "key": "bookingId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Register Organiser",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Campus Tech Club\",\n  \"email\": \"organiser@eventease.dev\",\n  \"password\": \"StrongPass123!\",\n  \"role\": \"ORGANISER\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Register User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Aarav Student\",\n  \"email\": \"student@eventease.dev\",\n  \"password\": \"StrongPass123!\",\n  \"role\": \"USER\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"student@eventease.dev\",\n  \"password\": \"StrongPass123!\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Create Event (Organiser)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{organiserToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Spring Boot & PostgreSQL Workshop\",\n  \"description\": \"Deep dive into atomic seat locking and idempotency.\",\n  \"venue\": \"Main Auditorium\",\n  \"eventDate\": \"2027-01-15T10:00:00Z\",\n  \"capacity\": 50\n}"
+        },
+        "url": "{{baseUrl}}/events"
+      }
+    },
+    {
+      "name": "List Events",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+        "url": "{{baseUrl}}/events"
+      }
+    },
+    {
+      "name": "Get Event Availability",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+        "url": "{{baseUrl}}/events/{{eventId}}/availability"
+      }
+    },
+    {
+      "name": "Create Seat Hold",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{userToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 2\n}"
+        },
+        "url": "{{baseUrl}}/events/{{eventId}}/holds"
+      }
+    },
+    {
+      "name": "Confirm Hold (Idempotent)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{userToken}}" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/holds/{{holdId}}/confirm"
+      }
+    },
+    {
+      "name": "Cancel Hold",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+        "url": "{{baseUrl}}/holds/{{holdId}}"
+      }
+    },
+    {
+      "name": "Cancel Booking",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+        "url": "{{baseUrl}}/bookings/{{bookingId}}"
+      }
+    },
+    {
+      "name": "My Bookings",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }],
+        "url": "{{baseUrl}}/bookings/my"
+      }
+    },
+    {
+      "name": "Organiser Events",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{organiserToken}}" }],
+        "url": "{{baseUrl}}/organiser/events"
+      }
+    },
+    {
+      "name": "Organiser Event Bookings",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{organiserToken}}" }],
+        "url": "{{baseUrl}}/organiser/events/{{eventId}}/bookings"
+      }
+    },
+    {
+      "name": "Inventory Reconciliation (Organiser)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{organiserToken}}" }],
+        "url": "{{baseUrl}}/reconciliation/events/{{eventId}}"
+      }
+    }
+  ]
+}

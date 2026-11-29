@@ -1,0 +1,15 @@
+spring:
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+app:
+  jwt:
+    secret: test-only-256-bit-jwt-secret-key-for-eventease-integration-tests-123456
+    expiration-ms: 3600000
+  holds:
+    ttl-seconds: 120
+    expiry-check-interval-ms: 60000

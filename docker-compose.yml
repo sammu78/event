@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eventease-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-eventease}
+      POSTGRES_USER: ${DB_USERNAME:-eventease}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-eventease_dev_pass}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - eventease_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-eventease} -d ${DB_NAME:-eventease}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  eventease_pgdata:
