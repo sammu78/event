@@ -11,7 +11,7 @@ This log documents the phased engineering work performed to build **EventEase**,
 - **Mistake / Risk Identified Early**: Calling lazy hold expiry inside a `@Transactional` confirmation method that subsequently throws `HoldExpiredException` would roll back the `EXPIRED` status update.
 - **Correction**: Isolated `HoldExpiryWorkerService.expireSingleHold` in a dedicated Spring bean with `Propagation.REQUIRES_NEW` so expiry commits independently before throwing the rejection.
 - **Verification**: Architecture reviewed and approved before code generation.
-- **Git Commit**: Pending repository initialization/commit by project owner.
+- **Git Commit**: `4107828`
 
 ---
 
@@ -26,7 +26,7 @@ This log documents the phased engineering work performed to build **EventEase**,
   1. Fixed the package declaration in `SecurityConfig.java`.
   2. Implemented `PostgresIntegrationTestBase` to use Testcontainers when Docker is available and automatically fall back to Zonky `embedded-postgres` (real PostgreSQL 14.15 binaries) when Docker is absent—avoiding any H2 in-memory substitute.
 - **Verification**: Ran `mvn test` in `backend/` -> `Phase2SchemaIntegrationTest` passed (Flyway applied `V1__init_schema.sql`, Hibernate schema validation succeeded, `/api/health` returned HTTP 200 with `database: UP`).
-- **Git Commit**: Pending commit by project owner.
+- **Git Commit**: `4107828`
 
 ---
 
@@ -35,7 +35,7 @@ This log documents the phased engineering work performed to build **EventEase**,
 - **Prompt Summary**: Implement registration, login, BCrypt password hashing, JWT authentication, and `USER` / `ORGANISER` route and method protection.
 - **Solution**: Implemented `UserRepository`, `UserPrincipal`, `CustomUserDetailsService`, `JwtService`, `JwtAuthenticationFilter`, `RestAuthenticationEntryPoint`, `RestAccessDeniedHandler`, `SecurityConfig`, `GlobalExceptionHandler`, `AuthService`, and `AuthController`.
 - **Verification**: Ran `mvn test` -> `Phase3AuthIntegrationTest` passed (`Tests run: 2, Failures: 0, Errors: 0`). Verified BCrypt hashing in PostgreSQL, case-insensitive email login, JWT `/api/auth/me`, 401 for unauthenticated/invalid login, 409 for duplicate email, and 403 for `USER` accessing `/api/organiser/events`.
-- **Git Commit**: Pending commit by project owner.
+- **Git Commit**: `4107828`
 
 ---
 
@@ -44,7 +44,7 @@ This log documents the phased engineering work performed to build **EventEase**,
 - **Prompt Summary**: Implement organiser event creation, updates with capacity-lock enforcement, event listing, detail view, live availability breakdown, and organiser booking views.
 - **Solution**: Implemented `EventRepository`, `HoldRepository`, `BookingRepository`, `EventService`, `EventController`, `OrganiserController`, and `HoldExpiryService` (for lazy expiry before availability checks).
 - **Verification**: Ran `mvn test` -> `Phase4EventIntegrationTest` passed (`Tests run: 3, Failures: 0, Errors: 0`). Verified `USER` cannot create events (`403`), `ORGANISER` creates event (`201`), and live availability reflects persistent PostgreSQL counts.
-- **Git Commit**: Pending commit by project owner.
+- **Git Commit**: `4107828`
 
 ---
 
@@ -59,7 +59,7 @@ This log documents the phased engineering work performed to build **EventEase**,
   1. Reloaded `confirmedHold = holdRepository.findByIdWithDetails(holdId)` after `markConfirmedIfActiveAndOwned` before persisting the `Booking` entity.
   2. Looked up the actual owner of the selected hold in the stress test before confirming and cancelling it.
 - **Verification**: Ran `mvn test` against real PostgreSQL -> all unit, lifecycle, ownership, idempotency, last-seat race, and 100-concurrent-requests stress tests executed and verified.
-- **Git Commit**: Pending commit by project owner.
+- **Git Commit**: `4107828`
 
 ---
 
@@ -68,4 +68,4 @@ This log documents the phased engineering work performed to build **EventEase**,
 - **Prompt Summary**: Build the responsive React + Vite + Tailwind frontend (all 11 required pages), deployment configs (`Dockerfile`, `render.yaml`, `vercel.json`), Postman collection, `README.md`, and `PROMPTS.md`.
 - **Solution**: Created React SPA under `frontend/` with JWT Axios interceptors, `AuthContext`, `ProtectedRoute`, `useCountdown`, and all 11 pages. Added `backend/Dockerfile`, `render.yaml`, `frontend/vercel.json`, and `postman/EventEase.postman_collection.json`.
 - **Verification**: Ran `npm run build` in `frontend/` (`vite build` succeeded with 0 errors, producing `dist/`) and full `mvn test` in `backend/`.
-- **Git Commit**: Pending commit by project owner.
+- **Git Commit**: `4107828`
