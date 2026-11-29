@@ -1,22 +1,43 @@
+databases:
+  - name: eventease-db
+    plan: free
+    databaseName: eventease
+    user: eventease
+
 services:
   - type: web
     name: eventease-backend
     runtime: docker
+    plan: free
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
-      - key: SPRING_DATASOURCE_URL
-        sync: false
+      - key: DB_HOST
+        fromDatabase:
+          name: eventease-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: eventease-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: eventease-db
+          property: database
       - key: DB_USERNAME
-        sync: false
+        fromDatabase:
+          name: eventease-db
+          property: user
       - key: DB_PASSWORD
-        sync: false
+        fromDatabase:
+          name: eventease-db
+          property: password
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: http://localhost:5173
       - key: HOLD_TTL_SECONDS
         value: "120"
